@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+
+MSG=$(git log -1 --pretty=%B | tr -d '\r' | xargs)
+STATS=$(git show --shortstat --format= | xargs)
+HOUR=$(date +%H)
+HOUR=$((10#$HOUR))
+MSG_LOWER=$(echo "$MSG" | tr '[:upper:]' '[:lower:]')
+MSG_LEN=${#MSG}
+
+if (( HOUR >= 0 && HOUR < 5 )); then
+    cat << EOF
+
+     /\_/\   "Go to sleep... it's ${HOUR} AM."
+    ( -.- ) zZ
+     > ^ <
+
+EOF
+elif (( MSG_LEN < 10 )) || [[ "$MSG_LOWER" =~ ^(wip|fix|update|test)$ ]]; then
+    cat << 'EOF'
+
+     /\_/\   "Really? That's the whole commit message?"
+    ( ಠ_ಠ )
+     > ^ <
+
+EOF
+elif [[ "$MSG_LOWER" == *"refactor"* || "$MSG_LOWER" == *"clean"* ]]; then
+    cat << 'EOF'
+
+     /\_/\   ✨ "Sparkling clean!"
+    ( ^ω^ )
+     > ^ <
+
+EOF
+else
+    cat << 'EOF'
+
+     /\_/\   "Commit logged!"
+    ( •‿• )
+     > ^ <
+
+EOF
+fi
+
+if [[ -n "$STATS" ]]; then
+    echo "Stats: $STATS"
+    echo ""
+fi
